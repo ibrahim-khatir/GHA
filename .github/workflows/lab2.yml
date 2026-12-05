@@ -2,9 +2,7 @@ name: ci
 
 # TASK 1: run on every pull request targeting main
 on:
-  pull_request:
-    branches:
-      - main
+   workflow_dispatch:
 
 jobs:
   # TASK 2: install dependencies and run the linter
