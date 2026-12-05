@@ -1,0 +1,51 @@
+name: ci
+
+# TASK 1: run on every pull request targeting main
+on:
+  pull_request:
+    branches:
+      - main
+
+jobs:
+  # TASK 2: install dependencies and run the linter
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm            # TASK 4: cache ~/.npm keyed on package-lock.json
+
+      - run: npm ci
+      - run: npm run lint
+
+  # TASK 3: runs only after lint passes, on two Node versions
+  test:
+    needs: lint
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false          # let both versions finish even if one fails
+      matrix:
+        node: [22, 24]
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+          cache: npm            # TASK 4
+
+      - run: npm ci
+      - run: mkdir -p test-results
+      - run: npm test
+
+      # TASK 5: upload the report, even when tests fail
+      - name: Upload test report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-report-node-${{ matrix.node }}   # must be unique per matrix leg
+          path: test-results/
+          retention-days: 7
