@@ -1,4 +1,5 @@
 name: Deploy
+
 on:
   workflow_dispatch:
     inputs:
@@ -6,18 +7,51 @@ on:
         description: "Where to deploy"
         required: true
         type: choice
-        options: [dev, staging, prod]
+        options:
+          - dev
+          - staging
+          - prod
       version:
-        description: "Image tag"
+        description: "Image tag (e.g. v1.4.2)"
         required: true
         type: string
       dry-run:
         description: "Only simulate"
+        required: false
         type: boolean
         default: true
+
+permissions:
+  contents: read
 
 jobs:
   deploy:
     runs-on: ubuntu-latest
     steps:
-      - run: echo "Deploying ${{ inputs.version }} to ${{ inputs.environment }} (dry-run: ${{ inputs.dry-run }})"
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Show deployment info
+        env:
+          VERSION: ${{ inputs.version }}
+          TARGET_ENV: ${{ inputs.environment }}
+          DRY_RUN: ${{ inputs.dry-run }}
+        run: |
+          echo "Deploying $VERSION to $TARGET_ENV (dry-run: $DRY_RUN)"
+
+      - name: Simulate deploy
+        if: inputs.dry-run
+        env:
+          VERSION: ${{ inputs.version }}
+          TARGET_ENV: ${{ inputs.environment }}
+        run: |
+          echo "[DRY RUN] Would deploy $VERSION to $TARGET_ENV"
+
+      - name: Real deploy
+        if: ${{ !inputs.dry-run }}
+        env:
+          VERSION: ${{ inputs.version }}
+          TARGET_ENV: ${{ inputs.environment }}
+        run: |
+          echo "Deploying $VERSION to $TARGET_ENV for real..."
+          # your actual deploy commands go here
