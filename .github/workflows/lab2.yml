@@ -1,8 +1,10 @@
-name: ci
+name: ci_for LAB2
 
 # TASK 1: run on every pull request targeting main
 on:
-   workflow_dispatch:
+  workflow_dispatch:
+  push:
+    branches: [main]
 
 jobs:
   # TASK 2: install dependencies and run the linter
